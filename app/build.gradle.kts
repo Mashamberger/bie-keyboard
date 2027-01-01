@@ -1,0 +1,21 @@
+plugins {
+    id("com.android.application")
+    id("org.jetbrains.kotlin.android")
+}
+
+android {
+    namespace = "id.bie.keyboard"
+    compileSdk = 35
+
+    defaultConfig {
+        applicationId = "id.bie.keyboard"
+        minSdk = 23
+        targetSdk = 28
+        versionCode = 1
+        versionName = "0.1"
+    }
+
+    kotlinOptions {
+        jvmTarget = "17"
+    }
+}
