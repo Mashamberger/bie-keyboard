@@ -17,7 +17,6 @@ class BieInputMethodService : InputMethodService() {
     private val bg = Color.rgb(16, 24, 39)
     private val key = Color.rgb(53, 70, 93)
     private val accent = Color.rgb(36, 91, 131)
-    private val text = Color.WHITE
     private var shiftOn = false
     private var altOn = false
     private var ctrlOn = false
@@ -166,7 +165,7 @@ class BieInputMethodService : InputMethodService() {
         return Button(this).apply {
             text = label
             textSize = size
-            setTextColor(text)
+            setTextColor(Color.WHITE)
             typeface = Typeface.DEFAULT_BOLD
             isAllCaps = false
             minWidth = 0
@@ -182,37 +181,65 @@ class BieInputMethodService : InputMethodService() {
         }
     }
 
-    private fun typeCharacter(original: String) {
-        val ic = currentInputConnection ?: return
-        val output = if (shiftOn) original.uppercase() else original.lowercase()
+    
+private fun typeCharacter(original: String) {
+    val ic = currentInputConnection ?: return
+    val output = if (shiftOn) original.uppercase() else original.lowercase()
 
-        if (ctrlOn || altOn) {
-            val code = output.firstOrNull()?.code ?: return
-            var meta = 0
-            if (shiftOn) meta = meta or KeyEvent.META_SHIFT_ON
-            if (ctrlOn) meta = meta or KeyEvent.META_CTRL_ON
-            if (altOn) meta = meta or KeyEvent.META_ALT_ON
+    if (ctrlOn || altOn) {
+        val code = output.firstOrNull()?.code ?: return
 
-            ic.sendKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, code, 0, meta))
-            ic.sendKeyEvent(KeyEvent(KeyEvent.ACTION_UP, code, 0, meta))
-        } else if (fnOn) {
-            val symbol = when (original) {
-                "Q" -> "1"; "W" -> "2"; "E" -> "3"; "R" -> "4"; "T" -> "5"
-                "Y" -> "6"; "U" -> "7"; "I" -> "8"; "O" -> "9"; "P" -> "0"
-                "A" -> "!"; "S" -> "@"; "D" -> "#"; "F" -> "$"; "G" -> "%"
-                "H" -> "&"; "J" -> "*"; "K" -> "("; "L" -> ")"
-                else -> original
-            }
-            ic.commitText(symbol, 1)
-        } else {
-            ic.commitText(output, 1)
+        var meta = 0
+        if (shiftOn) meta = meta or KeyEvent.META_SHIFT_ON
+        if (ctrlOn) meta = meta or KeyEvent.META_CTRL_ON
+        if (altOn) meta = meta or KeyEvent.META_ALT_ON
+
+        val eventTime = android.os.SystemClock.uptimeMillis()
+
+        ic.sendKeyEvent(
+            KeyEvent(
+                eventTime,
+                eventTime,
+                KeyEvent.ACTION_DOWN,
+                code,
+                0,
+                meta
+            )
+        )
+
+        ic.sendKeyEvent(
+            KeyEvent(
+                eventTime,
+                eventTime,
+                KeyEvent.ACTION_UP,
+                code,
+                0,
+                meta
+            )
+        )
+    } else if (fnOn) {
+        val symbol = when (original) {
+            "Q" -> "1"; "W" -> "2"; "E" -> "3"
+            "R" -> "4"; "T" -> "5"; "Y" -> "6"
+            "U" -> "7"; "I" -> "8"; "O" -> "9"
+            "P" -> "0"; "A" -> "!"; "S" -> "@"
+            "D" -> "#"; "F" -> "$"; "G" -> "%"
+            "H" -> "&"; "J" -> "*"; "K" -> "("
+            "L" -> ")"
+            else -> original
         }
-
-        if (shiftOn) shiftOn = false
-        if (altOn) altOn = false
-        if (ctrlOn) ctrlOn = false
-        refreshModifiers()
+        ic.commitText(symbol, 1)
+    } else {
+        ic.commitText(output, 1)
     }
+
+    if (shiftOn) shiftOn = false
+    if (altOn) altOn = false
+    if (ctrlOn) ctrlOn = false
+
+    refreshModifiers()
+}
+
 
     private fun commit(value: String) {
         currentInputConnection?.commitText(value, 1)
